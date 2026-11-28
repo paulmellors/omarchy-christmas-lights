@@ -1,0 +1,27 @@
+#!/bin/bash
+# Toggle the Christmas lights + snow overlay on/off.
+# Extra args are passed through, e.g.: xmas-toggle --no-snow
+# Errors are logged to /tmp/xmas-lights.log
+
+SCRIPT="./xmas-lights.py"
+LOG=/tmp/xmas-lights.log
+
+if pgrep -f "xmas-lights.py" >/dev/null; then
+  pkill -f "xmas-lights.py"
+  notify-send "🎄 Christmas lights" "Off" 2>/dev/null
+  exit 0
+fi
+
+# gtk4-layer-shell must be preloaded when used from Python
+LIB=$(ldconfig -p | awk '/libgtk4-layer-shell\.so /{print $NF; exit}')
+LIB=${LIB:-/usr/lib/libgtk4-layer-shell.so}
+
+# Use the SYSTEM python (mise's python won't have the gi bindings)
+LD_PRELOAD="$LIB" setsid -f /usr/bin/python3 "$SCRIPT" "$@" >"$LOG" 2>&1
+
+sleep 0.7
+if pgrep -f "xmas-lights.py" >/dev/null; then
+  notify-send "🎄 Christmas lights" "On" 2>/dev/null
+else
+  notify-send "🎄 Christmas lights" "Failed to start, see $LOG" 2>/dev/null
+fi
