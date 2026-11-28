@@ -23,4 +23,5 @@ Run `./xmas-toggle` again to turn it off.
 
 
 ./xmas-toggle --no-snow     # lights only
+
 ./xmas-toggle --no-lights   # snow only
